@@ -1,0 +1,26 @@
+# Ambiente virtuale nella root del progetto
+Include/
+Lib/
+Scripts/
+share/
+pyvenv.cfg
+
+# Sottocartelle venv standard (nel caso lo spostassi in futuro)
+.venv/
+venv/
+env/
+
+# Cache e file compilati Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build e distribuzione
+build/
+dist/
+*.egg-info/
+
+# File di sistema / IDE
+.vscode/
+.idea/
+.DS_Store
