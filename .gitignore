@@ -5,7 +5,7 @@ Scripts/
 share/
 pyvenv.cfg
 
-# Sottocartelle venv standard (nel caso lo spostassi in futuro)
+# Sottocartelle venv standard
 .venv/
 venv/
 env/
@@ -24,3 +24,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+scribe/models/
+scribe/logs
