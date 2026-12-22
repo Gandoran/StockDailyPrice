@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-from dataset import load_dataset_pandas
+from scribe.dataset import load_dataset_pandas
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA

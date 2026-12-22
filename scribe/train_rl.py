@@ -2,8 +2,8 @@ import os
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3 import PPO, DQN
 
-from preprocessing import get_processed_data
-from trading_env import TradingEnv
+from scribe.preprocessing import get_processed_data
+from scribe.trading_env import TradingEnv
 
 def train_agent(ticker="AAPL",apply_pca=True,algo="DQN",total_timestep=50000, initial_balance=10000, window_size=10, fee=0.001):
     X_train, prices_train, _, _ = get_processed_data(ticker,apply_pca,n_components=0.95)

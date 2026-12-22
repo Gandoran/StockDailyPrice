@@ -25,5 +25,5 @@ dist/
 .idea/
 .DS_Store
 
-scribe/models/
-scribe/logs
+models/
+logs/
