@@ -103,7 +103,7 @@ def plot_final_returns_bar(results, output_dir="plots", include_oracle=True):
 
 
 if __name__ == "__main__":
-    result_files = ["results/dqn_AAPL_pca.json",]
+    result_files = ["results/dqn_AAPL_pca.json","results/lstm_AAPL_pca.json"]
 
     results = [load_result_json(p) for p in result_files]
 

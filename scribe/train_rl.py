@@ -29,7 +29,3 @@ def save_model(model, run_name: str):
     os.makedirs("models", exist_ok=True)
     save_path = f"models/{run_name}"
     model.save(save_path)
-
-if __name__ == "__main__":
-    train_agent(ticker="AAPL", apply_pca=True, algo="DQN", total_timestep=50000)
-    train_agent(ticker="AAPL", apply_pca=False, algo="DQN", total_timestep=50000)
