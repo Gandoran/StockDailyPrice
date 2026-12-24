@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from scribe.metrics import compute_metrics
+
 
 def build_result_payload(*, model_name, ticker, apply_pca, initial_balance, fee, window_size, 
                          eval_prices, equity_curve, buy_hold_curve, oracle_curve, actions
@@ -20,6 +22,8 @@ def build_result_payload(*, model_name, ticker, apply_pca, initial_balance, fee,
         "buy_hold_curve": buy_hold_curve,
         "oracle_curve": oracle_curve,
         "actions": actions,
+        "agent_metrics": compute_metrics(equity_curve, actions),
+        "buy_hold_metrics": compute_metrics(buy_hold_curve),
     }
 
 

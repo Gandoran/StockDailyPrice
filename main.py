@@ -50,11 +50,7 @@ def _finalize_and_save( model_name, ticker, apply_pca, initial_balance, fee, win
     )
     saved_path = save_result_json(payload)
     print(f"[{model_name} | {ticker} | pca={apply_pca}] Salvato in: {saved_path}")
-    print(
-        f"  Final: {payload['final_balance']:.2f} | "
-        f"Buy & Hold: {payload['buy_hold_balance']:.2f} | "
-        f"Oracle: {payload['oracle_balance']:.2f}"
-    )
+    print(f"Final: {payload['final_balance']:.2f}")
 
 
 def run_rl_experiment(ticker, algo, apply_pca, total_timestep=50000, initial_balance=10000.0, window_size=10, fee=0.001):
@@ -93,9 +89,9 @@ def run_dl_experiment( ticker, apply_pca, window_size=10, epochs=20, initial_bal
 
 
 def main():
-    tickers = ["AAPL", "KO", "IBM", "TSLA"]
-    pca_options = [True, False]
-    rl_algos = ["DQN", "PPO"]
+    tickers = ["AAPL"]
+    pca_options = [True]
+    rl_algos = ["DQN"]
 
     for ticker in tickers:
         for apply_pca in pca_options:

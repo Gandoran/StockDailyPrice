@@ -1,6 +1,7 @@
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 from scribe.results_json import load_result_json
 
@@ -101,17 +102,87 @@ def plot_final_returns_bar(results, output_dir="plots", include_oracle=True):
     plt.close(fig)
     return out_path
 
+def build_summary_dataframe(results):
+    rows = []
+    for res in results:
+        init = res["initial_balance"]
+        ret_pct = (res["final_balance"] - init) / init * 100
+        bh_ret_pct = (res["buy_hold_balance"] - init) / init * 100
+
+        agent_m = res.get("agent_metrics", {})
+        bh_m = res.get("buy_hold_metrics", {})
+
+        rows.append({
+            "ticker": res["ticker"],
+            "model": _make_label(res),
+            "final_balance": round(res["final_balance"], 2),
+            "return_pct": round(ret_pct, 2),
+            "bh_return_pct": round(bh_ret_pct, 2),
+            "excess_return_pct": round(ret_pct - bh_ret_pct, 2),
+            "max_drawdown_pct": agent_m.get("max_drawdown_pct"),
+            "bh_max_drawdown_pct": bh_m.get("max_drawdown_pct"),
+            "sharpe_ratio": agent_m.get("sharpe_ratio"),
+            "bh_sharpe_ratio": bh_m.get("sharpe_ratio"),
+            "num_trades": agent_m.get("num_trades"),
+        })
+
+    df = pd.DataFrame(rows)
+    return df.sort_values(["ticker", "return_pct"], ascending=[True, False])
+
+
+def plot_excess_return_heatmap(summary_df, output_dir="plots"):
+    pivot = summary_df.pivot(index="model", columns="ticker", values="excess_return_pct")
+
+    fig, ax = plt.subplots(figsize=(max(7, len(pivot.columns) * 1.8), max(4, len(pivot.index) * 0.8)))
+    vmax = max(abs(pivot.values.min()), abs(pivot.values.max()), 1.0)
+    im = ax.imshow(pivot.values, cmap="RdYlGn", vmin=-vmax, vmax=vmax, aspect="auto")
+
+    ax.set_xticks(np.arange(len(pivot.columns)))
+    ax.set_yticks(np.arange(len(pivot.index)))
+    ax.set_xticklabels(pivot.columns)
+    ax.set_yticklabels(pivot.index)
+
+    for i in range(len(pivot.index)):
+        for j in range(len(pivot.columns)):
+            val = pivot.values[i, j]
+            if not np.isnan(val):
+                ax.text(j, i, f"{val:+.1f}%", ha="center", va="center", color="black", fontsize=9)
+
+    ax.set_title("Differenziale di rendimento vs Buy & Hold (%)")
+    fig.colorbar(im, ax=ax, label="Excess Return (%)")
+
+    out_path = Path(output_dir) / "heatmap_excess_return.png"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
+
 
 if __name__ == "__main__":
-    result_files = ["results/dqn_AAPL_pca.json","results/lstm_AAPL_pca.json"]
+    results_dir = Path("results")
+    json_files = sorted(results_dir.glob("*.json"))
 
-    results = [load_result_json(p) for p in result_files]
+    if not json_files:
+        raise FileNotFoundError("Nessun file .json trovato in results/")
 
-    p1 = plot_equity_curves(results, include_oracle=False, use_log_scale=False)
-    p2 = plot_final_returns_bar(results, include_oracle=True)
-    print(f"Salvato: {p1}")
-    print(f"Salvato: {p2}")
+    results = [load_result_json(p) for p in json_files]
 
-    for res in results:
-        p_sig = plot_price_and_signals(res)
-        print(f"Salvato: {p_sig}")
+    # 1. Tabella riassuntiva CSV + stampa rapida a terminale
+    summary_df = build_summary_dataframe(results)
+    summary_path = results_dir / "summary_metrics.csv"
+    summary_df.to_csv(summary_path, index=False)
+    print(f"Tabella riassuntiva salvata in: {summary_path}\n")
+    print(summary_df.to_string(index=False))
+
+    # 2. Heatmap globale (se c'è almeno un risultato)
+    heatmap_path = plot_excess_return_heatmap(summary_df)
+    print(f"\nSalvato: {heatmap_path}")
+
+    # 3. Grafici raggruppati per ticker
+    tickers = sorted({res["ticker"] for res in results})
+    for ticker in tickers:
+        ticker_results = [r for r in results if r["ticker"] == ticker]
+        print(f"Salvato: {plot_equity_curves(ticker_results)}")
+        print(f"Salvato: {plot_final_returns_bar(ticker_results)}")
+        for res in ticker_results:
+            plot_price_and_signals(res)

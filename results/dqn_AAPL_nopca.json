@@ -3407,5 +3407,14 @@
     0,
     0,
     0
-  ]
+  ],
+  "agent_metrics": {
+    "max_drawdown_pct": -38.51,
+    "sharpe_ratio": 1.009,
+    "num_trades": 91
+  },
+  "buy_hold_metrics": {
+    "max_drawdown_pct": -38.51,
+    "sharpe_ratio": 1.234
+  }
 }
