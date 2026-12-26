@@ -2,8 +2,8 @@ from scribe.baseline import compute_buy_and_hold, compute_oracle
 from scribe.preprocessing import get_processed_data
 from scribe.results_json import build_result_payload, save_result_json
 from scribe.trading_env import TradingEnv
-from scribe.train_dl import evaluate_dl_agent, train_dl_model
-from scribe.train_rl import train_agent
+from scribe.deepLearning.train_dl import evaluate_dl_agent, train_dl_model
+from scribe.reinforcementLearning.train_rl import train_agent
 
 
 def evaluate_rl_agent(model, X_test, prices_test, initial_balance, window_size, fee):
@@ -64,9 +64,7 @@ def run_rl_experiment(ticker, algo, apply_pca, total_timestep=50000, initial_bal
         fee=fee
     )
     _, _, X_test, prices_test = get_processed_data(ticker=ticker, apply_pca=apply_pca, n_components=0.95)
-    equity_curve, actions, steps = evaluate_rl_agent(
-        model, X_test, prices_test, initial_balance, window_size, fee
-    )
+    equity_curve, actions, steps = evaluate_rl_agent(model, X_test, prices_test, initial_balance, window_size, fee)
     _finalize_and_save(algo.upper(), ticker, apply_pca, initial_balance, fee, window_size, prices_test, equity_curve, actions, steps)
 
 
